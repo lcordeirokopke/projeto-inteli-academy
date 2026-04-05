@@ -1,2 +1,39 @@
-# projeto-inteli-academy
-projeto para o PS do Inteli Academy
+# PS IA Academy
+
+## Sobre o Projeto
+O projeto é um fluxo de automação construído no n8n feito para atuar como um curador inteligente de notícias de tecnologia e Inteligência Artificial. O desafio exigia transformar a fragmentação de notícias em uma oportunidade de disseminação de conhecimento. Dessa forma, ele coleta artigos de diferentes portais via RSS e utiliza o Google Gemini para analisar, classificar e apontar a relevância para cada notícia. Por fim, gera uma newsletter semanal. Além disso, a automação possui também uma memória que guarda tendências e contextos de semanas anteriores para gerar insights mais profundos.
+
+## Funcionalidades Principais
+* **Coleta Multi-Fonte:** Extrai automaticamente as últimas notícias de fontes de informação importantes de mais de um país.
+* **Análise com IA:** Lê o conteúdo das notícias e as classifica em categorias específicas.
+* **Filtro de Relevância:** Atribui uma pontuação para cada notícia, garantindo que apenas os artigos mais importantes e principais passem para a newsletter.
+* **Geração de Insights e Tendências:** Compara as notícias da semana atual com o histórico armazenado para identificar a tendência da semana.
+* **Formatação de Newsletter:** Agrupa os artigos por categoria e deixa tudo pronto para ser enviado por e-mail.
+* **Histórico:** Salva os destaques, tendências e contagem de categorias de cada execução no banco de dados para ser utilizado no contexto da próxima semana.
+
+## Tecnologias e Ferramentas Utilizadas
+* **n8n:** Plataforma de automação de fluxos de trabalho.
+* **Nós de RSS Feed:** Para leitura dos artigos.
+* **Google Gemini:** Processamento de linguagem natural, análise e sumarização.
+* **n8n Data Table (Banco de Dados Nativo):** Utilizado como armazenamento interno para guardar o histórico como uma memória, eliminando a necessidade de dependências ou integrações com bancos de dados externos.
+
+## Como o Fluxo Funciona
+1.  **Ingestão:** Os nós de RSS buscam as notícias.
+2.  **Processamento e Avaliação:** O Agente de IA avalia o título e o resumo de cada notícia, definindo sua categoria e pontuação de relevância.
+3.  **Filtragem:** Um nó filtra as notícias, removendo as que não atingem a nota mínima de corte.
+4.  **Agrupamento:** As notícias aprovadas são organizadas por categoria.
+5.  **Contexto Histórico:** O sistema busca no banco de dados o que foi destaque na semana anterior.
+6.  **Geração de Insights:** Com as notícias novas e o contexto antigo, a IA escreve os Destaques da Semana e as Tendências.
+7.  **Formatação e Armazenamento:** A newsletter final é gerada e os novos dados são salvos no banco de dados para a próxima semana.
+
+## Pré-requisitos para rodar este fluxo
+Para importar e rodar este projeto no seu n8n, você precisará de:
+* Instância do n8n rodando.
+* Uma chave de API do Google Gemini.
+* Criar o banco de dados interno na aba "Data" (Data Table) do n8n com as colunas necessárias para que os nós de leitura e inserção de memória (histórico) funcionem corretamente.
+
+## Diferenciais
+1. **Análise Aprofundada:** Utilizando o *Data Table* nativo do n8n, o sistema salva os destaques de cada semana. Na execução seguinte, a IA cruza as notícias novas com o histórico, gerando a seção de tendência da semana, o que faz ocorrer a identificação de padrões reais.
+2. **Contagem Automática por Categoria:** O fluxo possui um script que contabiliza exatamente quantas notícias de cada categoria foram mostradas naquela semana, fazendo ser possivel visualizar o que foi principal naquela semana.
+3. **Notas de Corte:** A IA resume e julga as notícias, dando notas para elas. Apenas artigos que atingem uma nota mínima passam para a newsletter.
+4. **Automação de Envio:** O fluxo formata a saída final em texto limpo e estruturado, se conectando a nós de envio (E-mail).
