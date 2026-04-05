@@ -4,7 +4,7 @@
 O projeto é um fluxo de automação construído no n8n feito para atuar como um curador inteligente de notícias de tecnologia e Inteligência Artificial. O desafio exigia transformar a fragmentação de notícias em uma oportunidade de disseminação de conhecimento. Dessa forma, ele coleta artigos de diferentes portais via RSS e utiliza o Google Gemini para analisar, classificar e apontar a relevância para cada notícia. Por fim, gera uma newsletter semanal. Além disso, a automação possui também uma memória que guarda tendências e contextos de semanas anteriores para gerar insights mais profundos.
 
 ## Funcionalidades Principais
-* **Coleta Multi-Fonte:** Extrai automaticamente as últimas notícias de fontes de informação importantes de mais de um país.
+* **Coleta de diversas fontes:** Extrai automaticamente as últimas notícias de 8 fontes de informação importantes de mais de um país.
 * **Análise com IA:** Lê o conteúdo das notícias e as classifica em categorias específicas.
 * **Filtro de Relevância:** Atribui uma pontuação para cada notícia, garantindo que apenas os artigos mais importantes e principais passem para a newsletter.
 * **Geração de Insights e Tendências:** Compara as notícias da semana atual com o histórico armazenado para identificar a tendência da semana.
