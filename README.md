@@ -50,7 +50,7 @@ As notícias são automaticamente classificadas em até 15 categorias:
 Para importar e rodar este projeto no seu n8n, você precisará de:
 * Instância do n8n rodando.
 * Uma chave de API do Google Gemini.
-* Criar o banco de dados interno na aba "Data" (Data Table) do n8n com as seguintes colunas: data, destaques, tendencia, insights. Sem essas colunas os nós de leitura e inserção de memória irão falhar.
+* Criar o banco de dados interno na aba "Data" (Data Table) do n8n com as seguintes colunas: data, destaques, tendencia, insights.
 
 ## Diferenciais
 1. **Análise Aprofundada:** Utilizando o *Data Table* nativo do n8n, o sistema salva os destaques de cada semana. Na execução seguinte, a IA cruza as notícias novas com o histórico, gerando a seção de tendência da semana, o que faz ocorrer a identificação de padrões reais.
