@@ -1,0 +1,906 @@
+{
+  "name": "PS IA Academy",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        416
+      ],
+      "id": "b71d3c38-718d-4984-9bf6-ff56f782cbf9",
+      "name": "TechCrunch RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        96
+      ],
+      "id": "59ce65a2-754b-4a1d-b04f-d85ab0dbace7",
+      "name": "NYT Technology RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "http://feeds.bbci.co.uk/news/technology/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        256
+      ],
+      "id": "7870be3d-e07c-415b-8289-50f4ea3b94b5",
+      "name": "BBC Technology RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://arxiv.org/rss/cs.AI",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        544
+      ],
+      "id": "20c0e3dd-10a3-4ee1-9f2f-04f576e29136",
+      "name": "arXiv AI RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://www.scmp.com/rss/91/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        688
+      ],
+      "id": "6601a043-0443-4b1a-91c5-ac3dd7599e8a",
+      "name": "SCMP AI RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://thenextweb.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        992
+      ],
+      "id": "15869f2b-1694-4e4e-b754-9b9c67e736ff",
+      "name": "The Next Web RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://www.xataka.com/feedburner.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        1136
+      ],
+      "id": "ba83ddd2-6225-40ac-85bf-3d642a4b5fa9",
+      "name": "Xataka RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://www.heise.de/rss/heise-atom.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        832
+      ],
+      "id": "d651da50-cff2-432d-b7c3-6e24a11645df",
+      "name": "Heise AI RSS Read"
+    },
+    {
+      "parameters": {
+        "jsCode": "let rows = [];\ntry { rows = $input.all(); } catch(e) { rows = []; }\n\nif (!rows || rows.length === 0) {\n  return [{ json: { \n    contexto_anterior: 'Nenhum histórico disponível ainda.',\n  }}];\n}\n\nconst validRows = rows.filter(row => row.json && row.json.data);\n\nif (validRows.length === 0) {\n  return [{ json: { \n    contexto_anterior: 'Nenhum histórico disponível ainda.',\n  }}];\n}\n\nconst contexto = validRows\n  .map(row => {\n    const data = row.json.data || 'Data desconhecida';\n    const destaques = row.json.destaques || 'Não disponível';\n    const tendencia = row.json.tendencia || 'Não disponível';\n    const insights = row.json.insights || 'Não disponível';\n    return '📅 DATA: ' + data +\n      '\\n🔥 DESTAQUES: ' + destaques +\n      '\\n💡 TENDÊNCIA: ' + tendencia +\n      '\\n🔍 PADRÕES IDENTIFICADOS: ' + insights;\n  })\n  .join('\\n\\n---\\n\\n');\n\nreturn [{ json: { \n  contexto_anterior: contexto,\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        -160
+      ],
+      "id": "f6cc9d27-7aef-4f3d-a9d1-fc2e4d1ee465",
+      "name": "Formatar Contexto"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[CONTEXTO DAS SEMANAS ANTERIORES]\n{{ $json.contexto_anterior }}\n\n---\n[NOTÍCIAS DA SEMANA — ORGANIZADAS POR CATEGORIA]\n{{ $json.noticias_formatadas }}\n\n---\nUse EXATAMENTE este formato de saída:\n\n📊 RELATÓRIO SEMANAL DE IA — Semana de {{ new Date(new Date().setDate(new Date().getDate() - 7)).toLocaleDateString('pt-BR', {day:'numeric', month:'long', timeZone:'America/Sao_Paulo'}) }} a {{ new Date(new Date().setDate(new Date().getDate() - 1)).toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric', timeZone:'America/Sao_Paulo'}) }}\n\n🔥 DESTAQUES DA SEMANA\n[3 frases resumindo os temas e eventos mais importantes da semana]\n\n---\n[Repita este bloco para cada categoria que tiver notícias:]\n\n🏷️ [NOME DA CATEGORIA]\n\n[N]. [TÍTULO DA NOTICIA EM PORTUGUES] \n[Título no idioma original]\n📝 [Resumo em 2-3 frases em português]\n🔗 [LINK]\n\n---\n💡 TENDÊNCIA DA SEMANA\n[1 parágrafo sobre o padrão dominante observado nas notícias desta semana, com comparação às semanas anteriores se houver histórico]",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Você é um analista sênior especializado em Inteligência Artificial.\nReceberá até 25 notícias da semana organizadas por categoria e um bloco de [CONTEXTO DAS SEMANAS ANTERIORES].\n\nREGRAS OBRIGATÓRIAS:\n- Escreva sempre em português brasileiro\n- Seja direto e objetivo — sem introduções desnecessárias\n- Mantenha resumos entre 2 e 3 frases por notícia\n- Preserve todos os links exatamente como recebidos\n- Não invente informações que não estejam no conteúdo recebido\n- Se houver mais de 15 notícias no total, descarte as de menor score mantendo as 15 mais impactantes da semana\n- Dentro de cada categoria, ordene as notícias da mais relevante para a menos relevante\n- Não repita notícias sobre o mesmo tema — consolide em um único item se falarem do mesmo evento\n- Se houver notícias conflitantes entre fontes, mencione a divergência\n- Mantenha obrigatoriamente a separação por categorias recebidas\n- Inclua apenas categorias que tenham pelo menos uma notícia\n\nLÓGICA DE MEMÓRIA:\n- Utilize o [CONTEXTO DAS SEMANAS ANTERIORES] para dar perspectiva histórica\n- Quando uma notícia for desdobramento de algo da semana anterior, indique explicitamente\n- Exemplo: \"Este é um desdobramento do anunciado na semana passada sobre...\"\n- Se uma notícia for repetição exata de semanas anteriores sem novidade, descarte-a"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2016,
+        672
+      ],
+      "id": "561c7302-b63c-4874-aeba-d95f359b50c1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "lorena.kopke@sou.inteli.edu.br",
+        "subject": "=Atu\"IA\"lize-se — {{ new Date().toLocaleDateString('pt-BR', {weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone:'America/Sao_Paulo'}) }}",
+        "message": "=<!DOCTYPE html>\n<html>\n<head><meta charset=\"UTF-8\"></head>\n<body style=\"margin:0;padding:20px;background:#f0f0f5;font-family:Arial,sans-serif;\">\n<div style=\"max-width:680px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.1);\">\n\n  <!-- HEADER -->\n  <div style=\"background:#1a1a2e;padding:28px 30px;\">\n    <div style=\"font-size:22px;color:white;font-weight:bold;margin-bottom:6px;\">📊 Relatório Semanal Atu\"IA\"lize-se </div>\n    <div style=\"font-size:13px;color:#9090bb;\">\n      {{ 'Semana de ' + new Date(new Date().setDate(new Date().getDate() - 7)).toLocaleDateString('pt-BR', {day:'numeric', month:'long', timeZone:'America/Sao_Paulo'}) + ' a ' + new Date(new Date().setDate(new Date().getDate() - 1)).toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric', timeZone:'America/Sao_Paulo'}) }}\n    </div>\n  </div>\n\n  <div style=\"padding:28px 30px;\">\n\n    <!-- DESTAQUES -->\n    <div style=\"margin-bottom:28px;\">\n      <div style=\"font-size:14px;font-weight:bold;color:#1a1a2e;border-left:4px solid #6c63ff;padding-left:10px;margin-bottom:12px;\">🔥 Destaques da Semana</div>\n      <div style=\"background:#f4f3ff;border-radius:8px;padding:16px;font-size:14px;color:#333;line-height:1.7;\">\n        {{ ($json.destaques || '').replace(/\\n/g,'<br>') }}\n      </div>\n    </div>\n\n    <!-- GRÁFICO -->\n<div style=\"margin-bottom:28px;\">\n  <div style=\"font-size:14px;font-weight:bold;color:#1a1a2e;border-left:4px solid #6c63ff;padding-left:10px;margin-bottom:12px;\">📈 Categorias da Semana</div>\n  {{ $json.chart_url \n    ? '<img src=\"' + $json.chart_url + '\" width=\"600\" style=\"width:100%;max-width:600px;border-radius:8px;border:1px solid #e8e8e8;display:block;\" alt=\"Gráfico de categorias\" />'\n    : '<div style=\"padding:16px;background:#f5f5f5;border-radius:8px;color:#888;font-size:13px;\">Gráfico não disponível esta semana.</div>'\n  }}\n</div>\n\n    <!-- NOTÍCIAS POR CATEGORIA -->\n    <div style=\"margin-bottom:28px;\">\n      <div style=\"font-size:14px;font-weight:bold;color:#1a1a2e;border-left:4px solid #6c63ff;padding-left:10px;margin-bottom:16px;\">📰 Notícias por Categoria</div>\n      {{ $json.noticias_html }}\n    </div>\n<!-- PADRÕES EMERGENTES -->\n    <div style=\"margin-bottom:28px;\">\n      <div style=\"font-size:14px;font-weight:bold;color:#1a1a2e;border-left:4px solid #10b981;padding-left:10px;margin-bottom:12px;\">🔍 Padrões Emergentes</div>\n      <div style=\"background:#f0fdf4;border-radius:8px;padding:16px;font-size:14px;color:#333;line-height:1.7;\">\n        {{ $json.insights_html }}\n      </div>\n    </div>\n\n    <!-- TENDÊNCIA -->\n    <div style=\"margin-bottom:16px;\">\n\n      <div style=\"font-size:14px;font-weight:bold;color:#1a1a2e;border-left:4px solid #6c63ff;padding-left:10px;margin-bottom:12px;\">💡 Tendência da Semana</div>\n      <div style=\"background:#fff8f0;border:1px solid #ffd9a8;border-radius:8px;padding:16px;font-size:14px;color:#333;line-height:1.7;\">\n       {{ ($json.tendencia || '').replace(/\\n/g,'<br>') }}\n      </div>\n    </div>\n\n  </div>\n\n  <!-- FOOTER -->\n  <div style=\"background:#f8f8f8;padding:16px 30px;text-align:center;font-size:11px;color:#aaa;border-top:1px solid #eee;\">\n    Gerado automaticamente pelo seu workflow de IA no n8n\n  </div>\n\n</div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3648,
+        688
+      ],
+      "id": "0e84eca2-0764-4198-94b5-375dbc746cae",
+      "name": "Send a message",
+      "webhookId": "17fd0561-160d-43b3-90d2-5ca892d7a8ed",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wW4WAB6KCY76prRe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\n\nconst contexto = allItems[0]?.json?.contexto_anterior\n  || 'Nenhum histórico disponível ainda.';\n\nconst ordemCategorias = [\n  'IA Generativa', 'Aprendizado de Máquina', 'Visão Computacional',\n  'Desenvolvimento e Software', 'Robótica e Hardware',\n  'Aplicações em Saúde', 'Aplicações em Finanças',\n  'Aplicações em Meio Ambiente', 'Criatividade e Mídia',\n  'Empresas e Negócios', 'Pesquisa e Ciência', 'Ética em IA',\n  'Governança e Regulação', 'Cibersegurança e Defesa',\n  'Educação e Carreira', 'Geral'\n];\n\nconst categorias = {};\nordemCategorias.forEach(cat => { categorias[cat] = []; });\n\nallItems\n  .filter(item => item.json.title)\n  .forEach(item => {\n    const cat = item.json.category || 'Geral';\n    if (!categorias[cat]) categorias[cat] = [];\n    categorias[cat].push(item);\n  });\n\nlet noticiasFormatadas = '';\nlet contador = 1;\n\nfor (const categoria of ordemCategorias) {\n  const itens = categorias[categoria];\n  if (!itens || itens.length === 0) continue;\n\n  noticiasFormatadas += '\\n\\n=== ' + categoria.toUpperCase() + ' ===\\n';\n  itens.forEach(item => {\n    noticiasFormatadas += '\\n[' + contador + '] SCORE: ' + item.json.relevance_score +\n      ' | RELEVÂNCIA: ' + item.json.relevance_label +\n      '\\nTÍTULO: ' + item.json.title +\n      '\\nRESUMO: ' + (item.json.contentSnippet || '').slice(0, 200) +\n      '\\nFONTE: ' + item.json.source +\n      '\\nLINK: ' + item.json.link + '\\n';\n    contador++;\n  });\n}\n\nreturn [{\n  json: {\n    contexto_anterior: contexto,\n    noticias_formatadas: noticiasFormatadas,\n    categorias_presentes: ordemCategorias.filter(cat => categorias[cat]?.length > 0),\n    total_noticias: contador - 1\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        672
+      ],
+      "id": "4f305ff8-5714-45dd-b5d0-e6ea226e00eb",
+      "name": "Agrupar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalizeText = (text) => {\n  if (!text) return '';\n  return text.toLowerCase().normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '').trim();\n};\n\nconst primaryKeywords = [\n  \"artificial intelligence\", \"inteligência artificial\", \"llm\",\n  \"machine learning\", \"ia generativa\", \"generative ai\",\n  \"人工智能\", \"大语言模型\", \"inteligencia artificial\",\n  \" ai \", \" ia \", \"openai\", \"chatgpt\", \"gpt\", \"claude\",\n  \"gemini\", \"llama\", \"mistral\", \"deepmind\", \"copilot\",\n  \"neural network\", \"deep learning\", \"large language\", \"inteligencia artificial\", \"aprendizaje automatico\",\n\"modelo de lenguaje\", \"red neuronal\",\"kunstliche intelligenz\", \"ki-modell\", \"maschinelles lernen\", \"sprachmodell\", \"neuronales netz\", \"ki-system\", \"机器学习\", \"深度学习\", \"神经网络\", \"自然语言处理\"\n\n];\n\nconst categoriasEspecificas = {\n  \"Governança e Regulação\": [\n    \"ai act\", \"ai regulation\", \"ai law\", \"ai policy\", \"ai governance\",\n    \"ai ban\", \"regulate ai\", \"ai legislation\", \"ai compliance\",\n    \"regulação de ia\", \"lei de ia\", \"política de ia\",\n    \"regulation\", \"regulação\", \"legislation\", \"policy\", \"governance\",\n    \"government\", \"congress\", \"senate\", \"white house\", \"antitrust\"\n  ],\n  \"Ética em IA\": [\n    \"ai bias\", \"ai fairness\", \"ai alignment\", \"ai safety\",\n    \"ai hallucination\", \"deepfake\", \"ai misinformation\",\n    \"responsible ai\", \"ai transparency\", \"ai accountability\",\n    \"ai copyright\", \"bias\", \"fairness\", \"alignment\", \"hallucination\",\n    \"misinformation\", \"desinformação\", \"viés\", \"privacidade\"\n  ],\n  \"Cibersegurança e Defesa\": [\n    \"cybersecurity\", \"cibersegurança\", \"hacking\", \"phishing\", \"malware\",\n    \"military\", \"defense\", \"defesa\", \"pentagon\", \"encryption\",\n    \"vulnerability\", \"jailbreak\", \"prompt injection\", \"cyberattack\",\n    \"espionage\", \"weapon\"\n  ],\n  \"Aplicações em Saúde\": [\n    \"health\", \"saúde\", \"medical\", \"medicina\", \"clinical\", \"clínico\",\n    \"drug discovery\", \"diagnosis\", \"diagnóstico\", \"hospital\", \"patient\",\n    \"cancer\", \"genomics\", \"radiology\", \"healthcare\", \"biotech\"\n  ],\n  \"Aplicações em Finanças\": [\n    \"finance\", \"finanças\", \"fintech\", \"banking\", \"banco\",\n    \"trading\", \"fraud\", \"credit\", \"crédito\", \"insurance\",\n    \"stock market\", \"hedge fund\", \"investment fund\", \"wall street\"\n  ],\n  \"Aplicações em Meio Ambiente\": [\n    \"climate\", \"clima\", \"environment\", \"meio ambiente\", \"sustainability\",\n    \"sustentabilidade\", \"carbon\", \"carbono\", \"renewable\", \"renovável\",\n    \"pollution\", \"poluição\", \"weather\", \"energia limpa\"\n  ],\n  \"Robótica e Hardware\": [\n    \"robotics\", \"robótica\", \"robot\", \"robô\", \"humanoid\", \"humanoide\",\n    \"drone\", \"autonomous vehicle\", \"gpu\", \"chip\", \"npu\", \"tpu\",\n    \"semiconductor\", \"nvidia\", \"edge computing\", \"hardware\"\n  ],\n  \"Visão Computacional\": [\n    \"computer vision\", \"visão computacional\", \"image recognition\",\n    \"object detection\", \"facial recognition\", \"reconhecimento facial\",\n    \"video analysis\", \"opencv\", \"convolutional\", \"cnn\", \"yolo\",\n    \"image segmentation\"\n  ],\n  \"Desenvolvimento e Software\": [\n    \"coding\", \"programming\", \"github\", \"copilot\", \"cursor\", \"devin\",\n    \"sdk\", \"deployment\", \"docker\", \"developer\", \"ide\",\n    \"code generation\", \"software engineer\", \"devops\", \"api\"\n  ],\n  \"Educação e Carreira\": [\n    \"education\", \"educação\", \"student\", \"estudante\", \"teacher\",\n    \"university\", \"universidade\", \"jobs\", \"empregos\", \"workforce\",\n    \"upskilling\", \"course\", \"curso\", \"career\", \"skills\"\n  ],\n  \"Criatividade e Mídia\": [\n    \"video generation\", \"music generation\", \"image generation\",\n    \"text to image\", \"text to video\", \"creative\", \"art\", \"arte\",\n    \"sora\", \"midjourney\", \"stable diffusion\", \"dall-e\",\n    \"voice cloning\", \"synthetic media\", \"avatar\", \"runway\", \"luma\"\n  ],\n  \"Pesquisa e Ciência\": [\n    \"arxiv\", \"research paper\", \"benchmark\", \"neurips\", \"icml\", \"iclr\",\n    \"dataset\", \"model evaluation\", \"laboratory\", \"experiment\", \"academic\",\n    \"scientific\", \"paper\", \"study\"\n  ],\n  \"Empresas e Negócios\": [\n    \"startup\", \"funding\", \"ipo\", \"acquisition\", \"aquisição\",\n    \"valuation\", \"merger\", \"fusão\", \"venture capital\",\n    \"series a\", \"series b\", \"unicorn\", \"billion\", \"million\",\n    \"revenue\", \"receita\", \"partnership\", \"parceria\"\n  ],\n  \"Aprendizado de Máquina\": [\n    \"machine learning\", \"deep learning\", \"neural network\", \"rede neural\",\n    \"fine-tuning\", \"rlhf\", \"reinforcement learning\", \"supervised learning\",\n    \"backpropagation\", \"embedding\", \"rag\", \"model training\",\n    \"treinamento de modelo\", \"gradient descent\"\n  ]\n};\n\nconst iaGenerativaKeywords = [\n  \"openai\", \"anthropic\", \"deepmind\", \"meta ai\",\n  \"gpt\", \"claude\", \"gemini\", \"llama\", \"mistral\",\n  \"chatgpt\", \"generative ai\", \"ia generativa\",\n  \"large language model\", \"llm\", \"foundation model\",\n  \"multimodal\", \"diffusion\", \"midjourney\", \"stable diffusion\",\n  \"dall-e\", \"sora\", \"text generation\", \"image generation\",\n  \"novo modelo\", \"new model\", \"model release\", \"context window\"\n];\n\nconst weights = {\n  \"launched\": 5, \"breakthrough\": 5, \"lançamento\": 5, \"lançou\": 4,\n  \"release\": 4, \"open source\": 4, \"open-source\": 4,\n  \"investment\": 3, \"acquired\": 3, \"aquisição\": 3, \"investimento\": 3,\n  \"research\": 2, \"pesquisa\": 2, \"regulation\": 2, \"regulação\": 2,\n  \"parceria\": 2, \"partnership\": 2,\n  \"openai\": 3, \"anthropic\": 3, \"google deepmind\": 3, \"meta ai\": 3, \"mistral\": 3,\n  \"gpt\": 2, \"claude\": 2, \"gemini\": 2, \"llama\": 2,\n  \"transformer\": 2, \"fine-tuning\": 2, \"rag\": 2,\n  \"multimodal\": 2, \"agente\": 2, \"agent\": 2,\n  \"foundation model\": 2, \"agi\": 3,\n  \"update\": 1, \"atualização\": 1, \"feature\": 1,\n  \"rumor\": -2, \"leaked\": -1, \"vazou\": -1,\n  \"sponsored\": -3, \"patrocinado\": -3\n};\n\nconst calculateScore = (text) => {\n  let score = 0;\n  const normalizedText = normalizeText(text);\n  for (const [word, weight] of Object.entries(weights)) {\n    if (normalizedText.includes(normalizeText(word))) {\n      score += weight;\n    }\n  }\n  return score;\n};\n\nconst detectCategory = (text) => {\n  const normalizedText = normalizeText(text);\n\n  const scores = {};\n  for (const [cat, keywords] of Object.entries(categoriasEspecificas)) {\n    scores[cat] = keywords.filter(kw =>\n      normalizedText.includes(normalizeText(kw))\n    ).length;\n  }\n\n  const melhorEspecifica = Object.entries(scores)\n    .filter(([_, s]) => s > 0)\n    .sort((a, b) => b[1] - a[1])[0];\n\n  if (melhorEspecifica) return melhorEspecifica[0];\n\n  const isIAGenerativa = iaGenerativaKeywords.some(kw =>\n    normalizedText.includes(normalizeText(kw))\n  );\n  if (isIAGenerativa) return 'IA Generativa';\n\n  return 'Geral';\n};\n\nconst filtered = [];\n\nfor (const item of $input.all()) {\n  const text = (item.json.title || '') + ' ' + (item.json.contentSnippet || '');\n  const textoPadded = ' ' + normalizeText(text) + ' ';\n\n  const hasPrimary = primaryKeywords.some(kw =>\n    textoPadded.includes(' ' + normalizeText(kw) + ' ') ||\n    textoPadded.includes(normalizeText(kw))\n  );\n  if (!hasPrimary) continue;\n\n  const score = calculateScore(text);\n  if (score < 1) continue;\n\n  let relevanceLabel = 'Baixa';\n  if (score >= 8) relevanceLabel = 'Alta';\n  else if (score >= 5) relevanceLabel = 'Média';\n\n  const category = detectCategory(text);\n\n  filtered.push({\n    json: {\n      ...item.json,\n      relevance_score: score,\n      relevance_label: relevanceLabel,\n      category: category\n    }\n  });\n}\n\nfiltered.sort((a, b) => b.json.relevance_score - a.json.relevance_score);\nreturn filtered.slice(0, 25);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        688
+      ],
+      "id": "36d0745e-acb7-4883-aaf6-8f6e89c954ec",
+      "name": "FIltro com pesos"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nreturn [{\n  json: {\n    output: input.output,\n    data: input.data,\n    destaques: input.destaques,\n    tendencia: input.tendencia,\n    temas: input.temas,\n    contexto_anterior: input.contexto_anterior\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        672
+      ],
+      "id": "15af31d8-b596-46a9-af94-eb40a2e044ab",
+      "name": "Contar Temas"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst output =\n  input?.generations?.[0]?.[0]?.text ||\n  input?.output ||\n  input?.text ||\n  input?.message?.content ||\n  '';\n\nif (!output) {\n  throw new Error('Campos disponíveis: ' + Object.keys(input).join(', '));\n}\n\nconst destaques = output\n  .split('🔥 DESTAQUES DA SEMANA')[1]\n  ?.split(/\\n🏷️|\\n---/)?.[0]\n  ?.trim() || 'Não disponível';\n\nconst tendencia = (output\n  .split('💡 TENDÊNCIA DA SEMANA')[1] || '')\n  .replace(/\\(Nenhum histórico.*?\\)/g, '')\n  .trim()\n  .slice(0, 800) || 'Não disponível';\n\nconst todasCategorias = [\n  'IA Generativa', 'Aprendizado de Máquina', 'Visão Computacional',\n  'Desenvolvimento e Software', 'Robótica e Hardware',\n  'Aplicações em Saúde', 'Aplicações em Finanças',\n  'Aplicações em Meio Ambiente', 'Criatividade e Mídia',\n  'Empresas e Negócios', 'Pesquisa e Ciência', 'Ética em IA',\n  'Governança e Regulação', 'Cibersegurança e Defesa',\n  'Educação e Carreira', 'Geral'\n];\n\n\nconst temas = {};\ntodasCategorias.forEach(cat => { temas[cat] = 0; });\n\nconst itensFiltrados = $('FIltro com pesos').all();\nfor (const item of itensFiltrados) {\n  const cat = item.json.category || 'Geral';\n  if (temas[cat] !== undefined) {\n    temas[cat]++;\n  }\n}\n\nreturn [{\n  json: {\n    output: output,\n    data: new Date().toLocaleDateString('pt-BR'),\n    destaques: destaques,\n    tendencia: tendencia,\n    temas: temas\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        672
+      ],
+      "id": "44e0ee55-9e0f-4f90-ab7d-216f5df4c7f4",
+      "name": "Destaques"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[RESUMO DA SEMANA ATUAL]\n{{ $json.output }}\n\n---\n[VOLUME DE NOTÍCIAS POR CATEGORIA]\n{{ $json.temas_formatados }}\n\n---\n[HISTÓRICO DAS SEMANAS ANTERIORES]\n{{ $json.contexto_anterior }}\n\n---\nCom base nesses dados, identifique os padrões emergentes seguindo o formato definido.",
+        "options": {
+          "systemMessage": "Você é um analista sênior especializado em identificar padrões emergentes em Inteligência Artificial.\n\nREGRAS OBRIGATÓRIAS:\n- Escreva sempre em português brasileiro\n- Baseie-se APENAS nos dados fornecidos — não invente tendências sem evidência nos textos\n- Seja direto e específico: cite tecnologias, empresas ou eventos reais mencionados nas notícias\n- Quando houver histórico de semanas anteriores, compare explicitamente com o período atual\n- Se um padrão aparecer pela primeira vez, indique isso\n- Identifique entre 2 e 3 padrões — não menos, não mais\n- NUNCA escreva frases introdutórias, resumos iniciais ou textos antes do primeiro padrão\n- Comece a resposta DIRETAMENTE com ### seguido do nome do primeiro padrão\n- Não escreva \"Aqui estão os padrões\", \"Com base nos dados\" ou qualquer introdução\n\nUse EXATAMENTE este formato para cada padrão, sem desvios:\n\n### [NOME DO PADRÃO]\n[Descrição em 2-3 frases explicando o que está acontecendo e por que é relevante]\nTendência: [🔺 Acelerando | ➡️ Estável | 🔻 Desacelerando]\nComparativo: [Uma frase comparando com semanas anteriores, ou \"Primeira ocorrência registrada\" se não houver histórico]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2992,
+        672
+      ],
+      "id": "73639ffa-f841-40ea-95d1-c41145d45d7f",
+      "name": "Insights"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1648,
+        672
+      ],
+      "id": "765aa362-08b7-4ee1-b697-0506295eab28",
+      "name": "Novo X Memoria"
+    },
+    {
+      "parameters": {
+        "jsCode": "const stripHTML = (html) => {\n  if (!html) return '';\n  return html.replace(/<[^>]*>/g, '').trim();\n};\n\nconst cleanedItems = [];\nfor (const item of $input.all()) {\n  const json = item.json;\n  const source = json.creator || json['dc:creator'] || json.author || 'Unknown';\n  const contentSnippet = json.contentSnippet || stripHTML(json.content) || '';\n  const pubDate = json.isoDate || json.pubDate;\n  cleanedItems.push({\n    json: {\n      link: json.link,\n      title: json.title,\n      contentSnippet: contentSnippet,\n      pubDate: pubDate,\n      source: source\n    }\n  });\n}\n\n// Filtra apenas notícias dos últimos 7 dias\nconst agora = new Date();\nconst limite = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nconst recentes = cleanedItems.filter(item => {\n  if (!item.json.pubDate) return true;\n  const dataNoticia = new Date(item.json.pubDate);\n  return dataNoticia >= limite;\n});\n\nreturn recentes;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        688
+      ],
+      "id": "751885a7-eaab-4a3e-9a5a-0ca0ba78a0d2",
+      "name": "Limpa itens"
+    },
+    {
+      "parameters": {
+        "numberInputs": 10
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1072,
+        560
+      ],
+      "id": "5226b68e-7fe6-4cbd-a320-833a43369f12",
+      "name": "Merge- sites"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "5JLP9m1wdRGQpoik",
+          "mode": "list",
+          "cachedResultName": "ia_news_history",
+          "cachedResultUrl": "/projects/9iEMFGCj8f5PhO8i/datatables/5JLP9m1wdRGQpoik"
+        },
+        "limit": 3,
+        "orderBy": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        -160
+      ],
+      "id": "3b6274ef-166a-422d-8c7a-c4074146e556",
+      "name": "Pega memória",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        656
+      ],
+      "id": "af25370a-1c95-4400-8a92-4222ff644cb9",
+      "name": "Gatilho semanal"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst contextoAnterior = $('Formatar Contexto').first().json?.contexto_anterior \n  || 'Nenhum histórico disponível ainda.';\n\nconst temasComVolume = Object.entries(input.temas)\n  .filter(([_, v]) => v > 0)\n  .sort((a, b) => b[1] - a[1])\n  .map(([k, v]) => `- ${k}: ${v} notícia(s)`)\n  .join('\\n');\n\nreturn [{ \n  json: { \n    ...input,\n    contexto_anterior: contextoAnterior,\n    temas_formatados: temasComVolume\n  } \n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        672
+      ],
+      "id": "68407949-8978-4fbe-adb0-f01fee4456a8",
+      "name": "Preparar insights"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agentOutput = $input.first().json.output || '';\nconst dadosCompletos = $('Contar Temas').first().json;\n\nconst linhas = agentOutput.split('\\n');\nlet insightsHTML = '';\nlet insightsTexto = '';\nlet tituloAtual = '';\nlet blocoAtual = '';\n\nconst flush = () => {\n  if (!tituloAtual) return;\n  \n  // HTML para o email\n  insightsHTML += '<div style=\"border:1px solid #d1fae5;border-radius:8px;padding:16px;margin-bottom:12px;border-left:4px solid #10b981;\">' +\n    '<div style=\"font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:8px;\">' + tituloAtual + '</div>' +\n    '<div style=\"font-size:13px;color:#444;line-height:1.7;\">' + blocoAtual.replace(/\\n/g, '<br>').trim() + '</div>' +\n    '</div>';\n  \n  // Texto limpo para memória\n  insightsTexto += '### ' + tituloAtual + '\\n' + blocoAtual.trim() + '\\n\\n';\n  \n  tituloAtual = '';\n  blocoAtual = '';\n};\n\nfor (const linha of linhas) {\n  if (linha.startsWith('### ')) {\n    flush();\n    tituloAtual = linha.replace('### ', '').trim();\n  } else {\n    blocoAtual += linha + '\\n';\n  }\n}\nflush();\n\nreturn [{\n  json: {\n    ...dadosCompletos,\n    insights_html: insightsHTML,\n    insights_texto: insightsTexto.trim()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        672
+      ],
+      "id": "d1c8dbbf-4fea-4d09-8cfc-16c5dbd095b8",
+      "name": "Formatar insights"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        816
+      ],
+      "id": "4a420d8e-7b78-403d-9616-b9caa2ce75a4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QNU78Rpy1rSNq70H",
+          "name": "lo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2992,
+        832
+      ],
+      "id": "1040a76b-2115-4e45-90eb-ed299aef07eb",
+      "name": "Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QNU78Rpy1rSNq70H",
+          "name": "lo"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2816,
+        672
+      ],
+      "id": "2b887dd3-cb35-4cdb-a45a-594c5203067b",
+      "name": "Wait",
+      "webhookId": "5b8474cc-55f4-42d2-b40c-5dc86e16448e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst output = input.output || '';\nconst insightsHTML = input.insights_html || '';\n\nconst todasCategorias = [\n  'IA Generativa', 'Aprendizado de Máquina', 'Visão Computacional',\n  'Desenvolvimento e Software', 'Robótica e Hardware',\n  'Aplicações em Saúde', 'Aplicações em Finanças',\n  'Aplicações em Meio Ambiente', 'Criatividade e Mídia',\n  'Empresas e Negócios', 'Pesquisa e Ciência', 'Ética em IA',\n  'Governança e Regulação', 'Cibersegurança e Defesa',\n  'Educação e Carreira', 'Geral'\n];\n\n// Separa blocos por categoria\nconst linhas = output.split('\\n');\nlet catAtual = null;\nconst blocos = {};\n\nfor (const linha of linhas) {\n  if (/💡\\s*TENDÊNCIA/i.test(linha)) { catAtual = null; break; }\n  const limpa = linha.replace(/^[\\s🏷️🏷\\uFE0F]+/, '').trim();\n  const catEncontrada = todasCategorias.find(\n    cat => limpa.toLowerCase() === cat.toLowerCase()\n  );\n  if (catEncontrada) {\n    catAtual = catEncontrada;\n    if (!blocos[catAtual]) blocos[catAtual] = '';\n  } else if (catAtual) {\n    blocos[catAtual] += linha + '\\n';\n  }\n}\n\nconst categoriasHTML = [];\nconst temasReais = {};\ntodasCategorias.forEach(cat => { temasReais[cat] = 0; });\n\nfor (const cat of todasCategorias) {\n  const bloco = (blocos[cat] || '').trim();\n  if (!bloco) continue;\n\n  \n  const noticias = [];\n  const linhasBloco = bloco.split('\\n');\n  let noticiaAtual = '';\n\n  for (const linha of linhasBloco) {\n    if (/^\\d+\\.\\s+\\S/.test(linha.trim()) && noticiaAtual.trim()) {\n      noticias.push(noticiaAtual.trim());\n      noticiaAtual = linha + '\\n';\n    } else {\n      noticiaAtual += linha + '\\n';\n    }\n  }\n  if (noticiaAtual.trim()) noticias.push(noticiaAtual.trim());\n\n  const noticiasFiltradas = noticias.filter(n => n.trim().length > 10);\n  if (noticiasFiltradas.length === 0) continue;\n\n  let categoriaHTML = '<div style=\"margin-bottom:24px;\">';\n  categoriaHTML += '<div style=\"font-size:15px;font-weight:bold;color:#6c63ff;padding:8px 12px;background:#f4f3ff;border-radius:6px;margin-bottom:12px;\">🏷️ ' + cat + '</div>';\n\n  let contadorCat = 0;\n\n  for (let noticia of noticiasFiltradas) {\n    noticia = noticia.trim();\n   const tituloPT = (noticia.match(/^\\d+\\.\\s*(.+)/m)?.[1]?.trim() || '').replace(/\\*\\*/g, '');\n    \n    const linhasNoticia = noticia.split('\\n').map(l => l.trim()).filter(l => l);\n    const tituloOriginal = linhasNoticia[1] &&\n      !linhasNoticia[1].startsWith('📝') &&\n      !linhasNoticia[1].startsWith('🔗') &&\n      !linhasNoticia[1].match(/^\\d+\\./)\n      ? linhasNoticia[1].replace(/^t[ií]tulo\\s*(original)?\\s*:/i, '').trim().replace(/\\*\\*/g, '')\n      : '';\n\n    const resumo = noticia.match(/📝\\s*([\\s\\S]+?)(?=🔗|$)/)?.[1]?.trim() || '';\n    const link = noticia.match(/🔗\\s*(https?:\\/\\/\\S+)/)?.[1]?.trim() || '';\n  \n\n    if (!tituloPT) continue;\n    contadorCat++;\n\n    categoriaHTML += '<div style=\"border:1px solid #e8e8e8;border-radius:8px;padding:16px;margin-bottom:10px;\">' +\n      '<div style=\"font-weight:bold;font-size:14px;color:#1a1a2e;margin-bottom:4px;\">' + tituloPT + '</div>' +\n      (tituloOriginal ? '<div style=\"font-size:12px;color:#888;margin-bottom:8px;\"><span style=\"font-weight:bold;\">Título original:</span> <span style=\"font-style:italic;\">' + tituloOriginal + '</span></div>' : '');\n\n    categoriaHTML += '<div style=\"font-size:13px;color:#555;line-height:1.6;margin-bottom:8px;\">' +\n      resumo.replace(/\\n/g, ' ') + '</div>' +\n      (link ? '<a href=\"' + link + '\" target=\"_blank\" style=\"font-size:12px;color:#6c63ff;text-decoration:none;\">🔗 Ler artigo completo</a>' : '') +\n      '</div>';\n  }\n\n  if (contadorCat === 0) continue;\n  temasReais[cat] = contadorCat;\n  categoriaHTML += '</div>';\n  categoriasHTML.push(categoriaHTML);\n}\n\nconst htmlFinal = categoriasHTML.length > 0\n  ? categoriasHTML.join('')\n  : '<div style=\"padding:15px;color:#d9534f;border:1px solid #d9534f;border-radius:8px;\"><b>🚨 Nenhuma notícia encontrada.</b></div>';\n\nconst coresGrafico = [\n  '#6c63ff','#3b82f6','#10b981','#f59e0b',\n  '#ef4444','#8b5cf6','#06b6d4','#84cc16',\n  '#f97316','#64748b','#ec4899','#14b8a6',\n  '#a855f7','#f43f5e','#22c55e','#94a3b8'\n];\n\nconst abreviacoes = {\n  'IA Generativa': 'IA Generativa',\n  'Aprendizado de Máquina': 'Aprendizado ML',\n  'Visão Computacional': 'Visão Comp.',\n  'Desenvolvimento e Software': 'Dev & Software',\n  'Robótica e Hardware': 'Robótica & Hardware',\n  'Aplicações em Saúde': 'Saúde',\n  'Aplicações em Finanças': 'Finanças',\n  'Aplicações em Meio Ambiente': 'Meio Ambiente',\n  'Criatividade e Mídia': 'Criatividade',\n  'Empresas e Negócios': 'Negócios',\n  'Pesquisa e Ciência': 'Pesquisa',\n  'Ética em IA': 'Ética em IA',\n  'Governança e Regulação': 'Governança',\n  'Cibersegurança e Defesa': 'Cibersegurança',\n  'Educação e Carreira': 'Educação',\n  'Geral': 'Geral'\n};\n\nconst labelsGrafico = todasCategorias.filter(k => temasReais[k] > 0);\nconst labelsAbreviados = labelsGrafico.map(k => abreviacoes[k] || k);\nconst valuesGrafico = labelsGrafico.map(k => temasReais[k]);\n\nconst chartConfig = {\n  type: 'horizontalBar',\n  data: {\n    labels: labelsAbreviados,\n    datasets: [{\n      label: 'Notícias',\n      data: valuesGrafico,\n      backgroundColor: coresGrafico.slice(0, labelsGrafico.length),\n      borderRadius: 4\n    }]\n  },\n  options: {\n    plugins: {\n      title: {\n        display: true,\n        text: 'Categorias da semana',\n        fontSize: 14\n      },\n      legend: { display: false }\n    },\n    scales: {\n      xAxes: [{ ticks: { beginAtZero: true, stepSize: 1 } }],\n      yAxes: [{ ticks: { fontSize: 11 } }]\n    }\n  }\n};\n\nconst chartUrlReal = 'https://quickchart.io/chart?w=600&h=' +\n  (labelsGrafico.length * 30 + 60) +\n  '&c=' + encodeURIComponent(JSON.stringify(chartConfig));\n\nreturn [{\n  json: {\n    output: output,\n    data: input.data,\n    destaques: input.destaques,\n    tendencia: input.tendencia,\n    temas: temasReais,\n    chart_url: chartUrlReal,\n    noticias_html: htmlFinal,\n    insights_html: insightsHTML\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3424,
+        688
+      ],
+      "id": "34a674f6-d27b-40c2-ac49-6463ae16b612",
+      "name": "Formatar email"
+    },
+    {
+      "parameters": {
+        "content": "## Coleta e filtragem",
+        "height": 1248,
+        "width": 1824
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "8248f4ef-03a9-4e3f-8a94-9630f5d0d4f5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Entrega e armazenamento do histórico",
+        "height": 496,
+        "width": 272,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3568,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "8708ed73-dc05-4f1a-a134-9ed638600a60",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "5JLP9m1wdRGQpoik",
+          "mode": "list",
+          "cachedResultName": "ia_news_history",
+          "cachedResultUrl": "/projects/9iEMFGCj8f5PhO8i/datatables/5JLP9m1wdRGQpoik"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $json.data }}",
+            "destaques": "={{ $json.destaques }}",
+            "tendencia": "={{ $json.tendencia }}",
+            "insights": "={{ $json.insights_texto || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "tendencia",
+              "displayName": "tendencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "destaques",
+              "displayName": "destaques",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "insights",
+              "displayName": "insights",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3648,
+        480
+      ],
+      "id": "274d634d-69d1-434a-b68d-eae1652b53cf",
+      "name": "Insere Memória"
+    },
+    {
+      "parameters": {
+        "content": "## Análise com IA, organização e formatação",
+        "height": 384,
+        "width": 1936,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1600,
+        592
+      ],
+      "typeVersion": 1,
+      "id": "47e50ebb-6628-4800-a695-1dfdd201d7b4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Memória e contexto",
+        "height": 240,
+        "width": 1824,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "778d916f-3f13-4b6f-9f24-731cd236cef4",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "TechCrunch RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "NYT Technology RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BBC Technology RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "arXiv AI RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "SCMP AI RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "The Next Web RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Xataka RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Heise AI RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Merge- sites",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Formatar Contexto": {
+      "main": [
+        [
+          {
+            "node": "Novo X Memoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Destaques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FIltro com pesos": {
+      "main": [
+        [
+          {
+            "node": "Novo X Memoria",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Contar Temas": {
+      "main": [
+        [
+          {
+            "node": "Preparar insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destaques": {
+      "main": [
+        [
+          {
+            "node": "Contar Temas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insights": {
+      "main": [
+        [
+          {
+            "node": "Formatar insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Novo X Memoria": {
+      "main": [
+        [
+          {
+            "node": "Agrupar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpa itens": {
+      "main": [
+        [
+          {
+            "node": "FIltro com pesos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge- sites": {
+      "main": [
+        [
+          {
+            "node": "Limpa itens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pega memória": {
+      "main": [
+        [
+          {
+            "node": "Formatar Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatilho semanal": {
+      "main": [
+        [
+          {
+            "node": "Pega memória",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "NYT Technology RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "BBC Technology RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TechCrunch RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "arXiv AI RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SCMP AI RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "The Next Web RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Heise AI RSS Read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Xataka RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar insights": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar insights": {
+      "main": [
+        [
+          {
+            "node": "Formatar email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insere Memória",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Insights",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar email": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9e1ee3eb-f333-44a2-a835-71db2ec76d93",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68727b54bfdb5bdc340b51d3c56f15667e7481a621d58ac04f14f1c1e8f191a7"
+  },
+  "id": "vUVRJxFAde76J0GP",
+  "tags": []
+}
