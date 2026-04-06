@@ -46,7 +46,7 @@ As notícias são automaticamente classificadas em até 15 categorias:
 6.  **Geração de Insights:** Com as notícias novas e o contexto antigo, a IA escreve os Destaques da Semana e as Tendências.
 7.  **Formatação e Armazenamento:** A newsletter final é gerada e os novos dados são salvos no banco de dados para a próxima semana.
 
-## Pré-requisitos para rodar este fluxo
+## Pré-requisitos
 Para importar e rodar este projeto no seu n8n, você precisará de:
 * Instância do n8n rodando.
 * Uma chave de API do Google Gemini.
